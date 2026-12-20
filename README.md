@@ -1,144 +1,272 @@
-\# Library Management System
+# 📚 Library Management System
 
+A console-based **Library Management System** developed using Core Java to manage books, patrons, book lending, returns, and inventory.
 
+This project demonstrates Object-Oriented Programming (OOP), SOLID principles, design patterns, Java Collections Framework, custom exception handling, and logging.
 
-A Java-based application for managing library books, patrons, lending operations, and inventory.
+---
 
+## 🚀 Project Overview
 
+The Library Management System provides a simple way to manage library operations through a Java console application.
 
-\## Features
+It supports book management, patron registration, book searches, borrowing and returning books, inventory tracking, and availability notifications.
 
-\- Add, remove, update, and search books.
+**Key Highlights:**
+- Object-Oriented Programming concepts
+- SOLID design principles
+- Factory, Strategy, and Observer design patterns
+- In-memory data management using Java Collections
+- Custom exception handling
+- Application logging using Java Util Logging
+- Modular, layered architecture
 
-\- Register and update library patrons.
+---
 
-\- Maintain borrowing history.
+## 🛠️ Technologies Used
 
-\- Check out and return books.
+| Technology | Purpose |
+|---|---|
+| Java | Application development |
+| OpenJDK 27 | Java Development Kit |
+| IntelliJ IDEA | Development environment |
+| Java Collections Framework | In-memory data management |
+| Java Util Logging | Application logging |
+| Git & GitHub | Version control |
 
-\- Generate unique loan IDs and calculate due dates.
+---
 
-\- Track available and borrowed books.
+## ✨ Features
 
-\- Notify observers when books become available.
+### 📖 Book Management
+- Add new books.
+- Update book details.
+- Remove books.
+- Search books by title, author, and ISBN.
+- Prevent duplicate book IDs and ISBNs.
 
-\- Validate duplicate records and invalid operations.
+### 👤 Patron Management
+- Register new patrons.
+- Update patron information.
+- Retrieve patron details.
+- Maintain individual borrowing histories.
+- Prevent duplicate patron IDs and email addresses.
 
-\- Log important application activities.
+### 🔄 Lending Management
+- Check out available books.
+- Return borrowed books.
+- Generate unique loan IDs.
+- Calculate due dates using a 14-day loan period.
+- Prevent duplicate checkout of borrowed books.
+- Track ACTIVE and RETURNED loan statuses.
 
+### 📊 Inventory Management
+- Display total books.
+- Display available books.
+- Display borrowed books.
+- Display registered patrons.
+- Display total loans.
 
+### 🔔 Book Availability Notifications
+- Notify registered observers when a returned book becomes available.
 
-\## Technologies
+### ⚠️ Exception Handling
+Custom exceptions provide meaningful error handling for:
+- BookNotFoundException
+- BookUnavailableException
+- PatronNotFoundException
+- LoanNotFoundException
+- DuplicateBookException
+- DuplicatePatronException
 
-\- Java (OpenJDK 27)
+---
 
-\- IntelliJ IDEA
-
-\- Java Collections Framework
-
-\- Java Util Logging
-
-\- Git and GitHub
-
-
-
-\## OOP Concepts
-
-\- Encapsulation
-
-\- Inheritance
-
-\- Polymorphism
-
-\- Abstraction
-
-
-
-\## SOLID Principles
-
-\- Single Responsibility Principle
-
-\- Open/Closed Principle
-
-\- Liskov Substitution Principle
-
-\- Interface Segregation Principle
-
-\- Dependency Inversion Principle
-
-
-
-\## Design Patterns
-
-1\. Factory Pattern
-
-2\. Strategy Pattern
-
-3\. Observer Pattern
-
-
-
-\## Project Structure
+## 🏗️ Project Structure
 
 ```text
-
 LibraryManagementSystem/
-
-├── src/com/library/
-
-│   ├── Main.java
-
-│   ├── entity/
-
-│   ├── service/
-
-│   ├── interfaces/
-
-│   ├── factory/
-
-│   ├── observer/
-
-│   ├── exception/
-
-│   ├── util/
-
-│   └── constants/
-
+│
+├── src/
+│   └── com/
+│       └── library/
+│           │
+│           ├── Main.java
+│           │
+│           ├── entity/
+│           │   ├── Book.java
+│           │   ├── Library.java
+│           │   ├── Loan.java
+│           │   ├── LoanStatus.java
+│           │   ├── Patron.java
+│           │   └── Person.java
+│           │
+│           ├── service/
+│           │   ├── BookService.java
+│           │   ├── PatronService.java
+│           │   ├── LendingService.java
+│           │   ├── InventoryService.java
+│           │   ├── BookSearchService.java
+│           │   ├── TitleSearchStrategy.java
+│           │   ├── AuthorSearchStrategy.java
+│           │   └── ISBNSearchStrategy.java
+│           │
+│           ├── interfaces/
+│           │
+│           ├── factory/
+│           │   └── BookFactory.java
+│           │
+│           ├── observer/
+│           │   ├── BookAvailabilityNotifier.java
+│           │   ├── BookAvailabilityObserver.java
+│           │   └── PatronNotificationObserver.java
+│           │
+│           ├── exception/
+│           │   ├── BookNotFoundException.java
+│           │   ├── BookUnavailableException.java
+│           │   ├── DuplicateBookException.java
+│           │   ├── DuplicatePatronException.java
+│           │   ├── LoanNotFoundException.java
+│           │   └── PatronNotFoundException.java
+│           │
+│           └── util/
+│               └── LibraryLogger.java
+│
 ├── docs/
-
-│   └── Design\_Documentation.md
-
+│   └── Design_Documentation.md
+│
+├── .gitignore
 ├── README.md
-
-└── .gitignore
-
+└──
 ```
 
+---
 
+## 🧠 Object-Oriented Programming Concepts
 
-\## How to Run
+| Concept | Implementation |
+|---|---|
+| Encapsulation | Private fields and controlled access through methods |
+| Inheritance | Patron extends Person |
+| Abstraction | Abstract Person class and interfaces |
+| Polymorphism | Person references and interchangeable search strategies |
 
-1\. Open the project in IntelliJ IDEA.
+---
 
-2\. Configure JDK 17 or higher.
+## 🧩 SOLID Principles
 
-3\. Open `src/com/library/Main.java`.
+- **S — Single Responsibility Principle:** Separate services handle books, patrons, lending, inventory, and searching.
+- **O — Open/Closed Principle:** New search strategies can be introduced without modifying the search coordinator.
+- **L — Liskov Substitution Principle:** Patron can be used wherever a Person reference is expected.
+- **I — Interface Segregation Principle:** Focused interfaces define specific responsibilities.
+- **D — Dependency Inversion Principle:** Services depend on the LibraryRepository abstraction through constructor injection.
 
-4\. Run the `Main` class.
+---
 
+## 🎨 Design Patterns
 
+### 1. Factory Pattern
+`BookFactory` centralizes Book object creation.
 
-The application uses in-memory collections and does not require a database or external API.
+### 2. Strategy Pattern
+`BookSearchStrategy` supports multiple search implementations:
+- TitleSearchStrategy
+- AuthorSearchStrategy
+- ISBNSearchStrategy
 
+### 3. Observer Pattern
+`BookAvailabilityNotifier` notifies registered observers when a borrowed book is returned.
 
+---
 
-\## Documentation
+## ⚙️ Installation and Execution
 
-See `docs/Design\_Documentation.md` for detailed architecture and implementation information.
+### Prerequisites
 
+- Java JDK 17 or later
+- IntelliJ IDEA or another Java IDE
+- Git
 
+### Step 1: Clone the Repository
 
-\## Author
+```bash
+git clone https://github.com/VishuddhaPatil/LibraryManagementSystem.git
+```
 
-Vishuddha Patil
+### Step 2: Open the Project
 
+Open the cloned `LibraryManagementSystem` folder in IntelliJ IDEA.
+
+### Step 3: Configure JDK
+
+Configure a suitable JDK in IntelliJ IDEA.
+
+### Step 4: Run the Application
+
+Locate:
+
+```text
+src/com/library/Main.java
+```
+
+Run the `Main` class.
+
+---
+
+## 🖥️ Application Workflow
+
+The application demonstrates the following workflow:
+
+1. Initialize the library.
+2. Create and add books using BookFactory.
+3. Search books using different search strategies.
+4. Register a library patron.
+5. Display initial inventory.
+6. Check out an available book.
+7. Update inventory and borrowing history.
+8. Attempt a duplicate checkout and validate the error.
+9. Return the borrowed book.
+10. Notify observers about book availability.
+11. Display final inventory and loan history.
+
+---
+
+## 📚 Documentation
+
+Detailed design documentation is available here:
+
+[`docs/Design_Documentation.md`](docs/Design_Documentation.md)
+
+It covers:
+- Project architecture
+- OOP concepts
+- SOLID principles
+- Design patterns
+- Collections Framework
+- Validation and exception handling
+- Logging
+- Application workflow
+
+---
+
+## 💾 Data Management
+
+This project uses in-memory collections such as `LinkedHashMap` and `ArrayList`.
+
+No external database, API, or persistent storage is required.
+
+Application data is maintained during runtime and is not automatically saved after the application terminates.
+
+---
+
+## 👩‍💻 Author
+
+**Vishuddha Patil**
+
+- GitHub: [VishuddhaPatil](https://github.com/VishuddhaPatil)
+- LinkedIn: [Vishuddha Patil](https://www.linkedin.com/in/vishuddha-patil-a2813214b/)
+
+---
+
+## 📄 License
+
+This project was developed for educational and learning purposes.
