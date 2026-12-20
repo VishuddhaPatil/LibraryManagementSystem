@@ -2,25 +2,22 @@
 package com.library.service;
 
 import com.library.entity.Book;
-import com.library.entity.Library;
+import com.library.exception.BookNotFoundException;
 import com.library.interfaces.Searchable;
 import com.library.interfaces.LibraryRepository;
-
 import com.library.util.LibraryLogger;
-import java.util.logging.Logger;
-import com.library.interfaces.BookManageable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 
 public class BookService implements Searchable {
 
     private final LibraryRepository library;
 
-
     private static final Logger logger = LibraryLogger.getLogger();
 
-    public BookService(Library library) {
+    public BookService(LibraryRepository library) {
 
         if (library == null) {
             throw new IllegalArgumentException("Library cannot be null.");
@@ -28,12 +25,19 @@ public class BookService implements Searchable {
 
         this.library = library;
     }
+
     // Add a book
     public void addBook(Book book) {
+
+        if (book == null) {
+            throw new IllegalArgumentException("Book cannot be null.");
+        }
+
         library.addBook(book);
 
         logger.info("Book added: " + book.getTitle()
                 + " (ID: " + book.getBookId() + ")");
+
         System.out.println("Book added successfully: " + book.getTitle());
     }
 
@@ -43,8 +47,11 @@ public class BookService implements Searchable {
         boolean removed = library.removeBook(bookId);
 
         if (!removed) {
-            throw new IllegalArgumentException("Book not found: " + bookId);
+            throw new BookNotFoundException(
+                    "Book not found with ID: " + bookId
+            );
         }
+
         logger.info("Book removed. ID: " + bookId);
 
         System.out.println("Book removed successfully: " + bookId);
@@ -58,13 +65,12 @@ public class BookService implements Searchable {
         Book existingBook = library.getBook(bookId);
 
         if (existingBook == null) {
-            throw new IllegalArgumentException("Book not found: " + bookId);
+            throw new BookNotFoundException(
+                    "Book not found with ID: " + bookId
+            );
         }
 
-        logger.info("Book updated: " + title
-                + " (ID: " + bookId + ")");
-
-        // Validate all new information before modifying the book
+        // Validate new information before modifying the book
         Book updatedBook = new Book(
                 bookId, title, author, isbn, publicationYear
         );
@@ -84,6 +90,9 @@ public class BookService implements Searchable {
         existingBook.setAuthor(updatedBook.getAuthor());
         existingBook.setIsbn(updatedBook.getIsbn());
         existingBook.setPublicationYear(updatedBook.getPublicationYear());
+
+        logger.info("Book updated: " + title
+                + " (ID: " + bookId + ")");
 
         System.out.println("Book updated successfully: " + bookId);
     }
@@ -164,5 +173,5 @@ public class BookService implements Searchable {
             System.out.println(book);
             System.out.println("------------------------------");
         }
-        }
+    }
 }

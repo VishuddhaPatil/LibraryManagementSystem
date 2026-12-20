@@ -1,6 +1,8 @@
 
 package com.library.entity;
 
+import com.library.exception.DuplicateBookException;
+import com.library.exception.DuplicatePatronException;
 import com.library.interfaces.LibraryRepository;
 
 import java.util.Collections;
@@ -36,13 +38,11 @@ public class Library implements LibraryRepository {
     public void addBook(Book book) {
 
         if (book == null) {
-            throw new IllegalArgumentException(
-                    "Book cannot be null."
-            );
+            throw new IllegalArgumentException("Book cannot be null.");
         }
 
         if (books.containsKey(book.getBookId())) {
-            throw new IllegalArgumentException(
+            throw new DuplicateBookException(
                     "Book ID already exists: " + book.getBookId()
             );
         }
@@ -56,7 +56,7 @@ public class Library implements LibraryRepository {
                 );
 
         if (duplicateISBN) {
-            throw new IllegalArgumentException(
+            throw new DuplicateBookException(
                     "Book ISBN already exists: " + book.getIsbn()
             );
         }
@@ -99,13 +99,11 @@ public class Library implements LibraryRepository {
     public void addPatron(Patron patron) {
 
         if (patron == null) {
-            throw new IllegalArgumentException(
-                    "Patron cannot be null."
-            );
+            throw new IllegalArgumentException("Patron cannot be null.");
         }
 
         if (patrons.containsKey(patron.getPatronId())) {
-            throw new IllegalArgumentException(
+            throw new DuplicatePatronException(
                     "Patron ID already exists: " + patron.getPatronId()
             );
         }
@@ -129,9 +127,7 @@ public class Library implements LibraryRepository {
     public void addLoan(Loan loan) {
 
         if (loan == null) {
-            throw new IllegalArgumentException(
-                    "Loan cannot be null."
-            );
+            throw new IllegalArgumentException("Loan cannot be null.");
         }
 
         if (loans.containsKey(loan.getLoanId())) {
@@ -167,7 +163,6 @@ public class Library implements LibraryRepository {
 
     @Override
     public int getAvailableBooksCount() {
-
         return (int) books.values()
                 .stream()
                 .filter(Book::isAvailable)
@@ -176,7 +171,6 @@ public class Library implements LibraryRepository {
 
     @Override
     public int getBorrowedBooksCount() {
-
         return (int) books.values()
                 .stream()
                 .filter(book -> !book.isAvailable())
@@ -190,12 +184,8 @@ public class Library implements LibraryRepository {
         System.out.println("\n========== LIBRARY INVENTORY ==========");
         System.out.println("Library: " + libraryName);
         System.out.println("Total Books: " + getTotalBooks());
-        System.out.println(
-                "Available Books: " + getAvailableBooksCount()
-        );
-        System.out.println(
-                "Borrowed Books: " + getBorrowedBooksCount()
-        );
+        System.out.println("Available Books: " + getAvailableBooksCount());
+        System.out.println("Borrowed Books: " + getBorrowedBooksCount());
         System.out.println("Total Patrons: " + patrons.size());
         System.out.println("Total Loans: " + loans.size());
         System.out.println("=======================================");

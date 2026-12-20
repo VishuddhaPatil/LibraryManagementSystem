@@ -5,14 +5,17 @@ import com.library.entity.Book;
 import com.library.entity.Loan;
 import com.library.entity.LoanStatus;
 import com.library.entity.Patron;
+import com.library.exception.BookNotFoundException;
+import com.library.exception.BookUnavailableException;
+import com.library.exception.LoanNotFoundException;
+import com.library.exception.PatronNotFoundException;
 import com.library.interfaces.LibraryRepository;
 import com.library.observer.BookAvailabilityNotifier;
-
 import com.library.util.LibraryLogger;
-import java.util.logging.Logger;
 
 import java.time.LocalDate;
 import java.util.UUID;
+import java.util.logging.Logger;
 
 public class LendingService {
 
@@ -22,7 +25,6 @@ public class LendingService {
     private BookAvailabilityNotifier availabilityNotifier;
 
     private static final Logger logger = LibraryLogger.getLogger();
-
 
     public LendingService(LibraryRepository library) {
 
@@ -54,17 +56,17 @@ public class LendingService {
         Book book = library.getBook(bookId);
 
         if (book == null) {
-            throw new IllegalArgumentException("Book not found: " + bookId);
+            throw new BookNotFoundException("Book not found: " + bookId);
         }
 
         Patron patron = library.getPatron(patronId);
 
         if (patron == null) {
-            throw new IllegalArgumentException("Patron not found: " + patronId);
+            throw new PatronNotFoundException("Patron not found: " + patronId);
         }
 
         if (!book.isAvailable()) {
-            throw new IllegalStateException(
+            throw new BookUnavailableException(
                     "Book is currently borrowed: " + book.getTitle()
             );
         }
@@ -90,7 +92,6 @@ public class LendingService {
                 + " | Patron: " + patron.getName()
                 + " | Loan ID: " + loan.getLoanId());
 
-
         System.out.println("\nBook checked out successfully!");
         System.out.println("Loan ID: " + loanId);
         System.out.println("Book: " + book.getTitle());
@@ -102,15 +103,15 @@ public class LendingService {
 
     // Return a borrowed book
     public void returnBook(String loanId) {
+
         if (loanId == null || loanId.trim().isEmpty()) {
             throw new IllegalArgumentException("Loan ID cannot be empty.");
         }
+
         Loan loan = library.getLoan(loanId);
 
         if (loan == null) {
-            throw new IllegalArgumentException(
-                    "Loan not found: " + loanId
-            );
+            throw new LoanNotFoundException("Loan not found: " + loanId);
         }
 
         if (loan.getStatus() == LoanStatus.RETURNED) {
@@ -125,6 +126,10 @@ public class LendingService {
         // Make book available again
         Book returnedBook = loan.getBook();
         returnedBook.setAvailable(true);
+
+        logger.info("Book returned: " + returnedBook.getTitle()
+                + " | Patron: " + loan.getPatron().getName()
+                + " | Loan ID: " + loan.getLoanId());
 
         // Notify all registered observers
         if (availabilityNotifier != null) {

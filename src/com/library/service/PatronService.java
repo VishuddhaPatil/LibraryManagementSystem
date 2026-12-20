@@ -1,16 +1,16 @@
 
 package com.library.service;
 
-import com.library.entity.Library;
 import com.library.entity.Patron;
 import com.library.entity.Loan;
+import com.library.exception.PatronNotFoundException;
+import com.library.exception.DuplicatePatronException;
 import com.library.interfaces.LibraryRepository;
-
 import com.library.util.LibraryLogger;
-import java.util.logging.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 
 public class PatronService {
 
@@ -18,7 +18,7 @@ public class PatronService {
 
     private static final Logger logger = LibraryLogger.getLogger();
 
-    public PatronService(Library library) {
+    public PatronService(LibraryRepository library) {
 
         if (library == null) {
             throw new IllegalArgumentException("Library cannot be null.");
@@ -34,18 +34,20 @@ public class PatronService {
             throw new IllegalArgumentException("Patron cannot be null.");
         }
 
-        logger.info("Patron registered: " + patron.getName()
-                + " (ID: " + patron.getPatronId() + ")");
-
         boolean emailExists = library.getPatrons().values().stream()
                 .anyMatch(existing ->
                         existing.getEmail().equalsIgnoreCase(patron.getEmail()));
 
         if (emailExists) {
-            throw new IllegalArgumentException("Email is already registered.");
+            throw new DuplicatePatronException(
+                    "Email is already registered: " + patron.getEmail()
+            );
         }
 
         library.addPatron(patron);
+
+        logger.info("Patron registered: " + patron.getName()
+                + " (ID: " + patron.getPatronId() + ")");
 
         System.out.println(
                 "Patron registered successfully: " + patron.getName()
@@ -58,11 +60,8 @@ public class PatronService {
 
         Patron existingPatron = library.getPatron(patronId);
 
-        logger.info("Patron updated: " + name
-                + " (ID: " + patronId + ")");
-
         if (existingPatron == null) {
-            throw new IllegalArgumentException(
+            throw new PatronNotFoundException(
                     "Patron not found: " + patronId
             );
         }
@@ -81,7 +80,7 @@ public class PatronService {
                 );
 
         if (emailExists) {
-            throw new IllegalArgumentException(
+            throw new DuplicatePatronException(
                     "Email is already registered by another patron."
             );
         }
@@ -89,6 +88,9 @@ public class PatronService {
         existingPatron.setName(updatedPatron.getName());
         existingPatron.setEmail(updatedPatron.getEmail());
         existingPatron.setPhone(updatedPatron.getPhone());
+
+        logger.info("Patron updated: " + name
+                + " (ID: " + patronId + ")");
 
         System.out.println(
                 "Patron updated successfully: " + patronId
@@ -102,7 +104,15 @@ public class PatronService {
             throw new IllegalArgumentException("Patron ID cannot be empty.");
         }
 
-        return library.getPatron(patronId.trim());
+        Patron patron = library.getPatron(patronId.trim());
+
+        if (patron == null) {
+            throw new PatronNotFoundException(
+                    "Patron not found: " + patronId
+            );
+        }
+
+        return patron;
     }
 
     // Get all registered patrons
@@ -131,12 +141,6 @@ public class PatronService {
     public void displayBorrowingHistory(String patronId) {
 
         Patron patron = findPatronById(patronId);
-
-        if (patron == null) {
-            throw new IllegalArgumentException(
-                    "Patron not found: " + patronId
-            );
-        }
 
         System.out.println(
                 "\n===== BORROWING HISTORY: " +
